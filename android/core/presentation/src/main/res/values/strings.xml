@@ -8,9 +8,8 @@
     <string name="exercise_rotation">Rotation im Sitzen</string>
     <string name="exercise_seitenheben">Seitheben</string>
 
-    <string name="preset_voll">Voll</string>
-    <string name="preset_einfach">Einfach</string>
-    <string name="preset_equal">Voll = Einfach</string>
+    <string name="preset_voll">Normal</string>
+    <string name="preset_einfach">Leicht</string>
     <string name="preset_custom">angepasst</string>
     <string name="preset_invalid">ungültig</string>
 
