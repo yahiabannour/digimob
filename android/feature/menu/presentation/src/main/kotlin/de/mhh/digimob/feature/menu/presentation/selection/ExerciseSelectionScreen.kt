@@ -29,6 +29,9 @@ import de.mhh.digimob.core.designsystem.components.DigiMobSelectButton
 import de.mhh.digimob.core.designsystem.components.DigiMobSlider
 import de.mhh.digimob.core.designsystem.components.PageScaffold
 import de.mhh.digimob.core.designsystem.theme.DigiMobTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import de.mhh.digimob.core.domain.exercise.ExerciseCatalog
 import de.mhh.digimob.core.domain.exercise.ExerciseId
 import de.mhh.digimob.core.domain.exercise.OpType
@@ -120,8 +123,8 @@ fun ExerciseSelectionScreen(
 }
 
 /**
- * Eine Uebung in einer Zeile wie in der Python-App: Auswahlflaeche, Voll/Einfach, welches Preset
- * gilt, und ein Schieberegler je Schwelle (nur in der Entwickler-Version). Die Schwellen gelten
+ * Eine Uebung in einer Zeile wie in der Python-App: Auswahlflaeche, Normal/Leicht (sind beide
+ * Presets gleich, z.B. Seitheben, nur Normal), "angepasst" bei Werten von Hand, und ein Schieberegler je Schwelle (nur in der Entwickler-Version). Die Schwellen gelten
  * auch, wenn nicht angekreuzt.
  */
 @Composable
@@ -140,11 +143,23 @@ private fun ExerciseRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         DigiMobSelectButton(text = stringResource(row.titleRes), selected = row.isChecked, onClick = onExerciseClick)
-        DigiMobSegmentedToggle(
-            options = Preset.entries.map { stringResource(it.labelRes) },
-            selected = row.presets.map { it.ordinal }.toSet(),
-            onSelect = { onPresetSelect(Preset.entries[it]) }
-        )
+        val presets = if (ExerciseCatalog.presetsEqual(row.id)) listOf(Preset.VOLL) else Preset.entries
+        Box {
+            // Nur ein Modus: der unsichtbare Umschalter mit beiden haelt die Zeilen gleich breit
+            if (presets.size < Preset.entries.size) {
+                DigiMobSegmentedToggle(
+                    options = Preset.entries.map { stringResource(it.labelRes) },
+                    selected = emptySet(),
+                    onSelect = {},
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {}
+                )
+            }
+            DigiMobSegmentedToggle(
+                options = presets.map { stringResource(it.labelRes) },
+                selected = presets.indices.filter { presets[it] in row.presets }.toSet(),
+                onSelect = { onPresetSelect(presets[it]) }
+            )
+        }
         Text(
             text = presetText(row),
             style = MaterialTheme.typography.bodyMedium,
@@ -174,15 +189,12 @@ private fun ExerciseRow(
     }
 }
 
-/** preset_text(): "Voll", "Einfach", "Voll = Einfach", "angepasst" oder "ungültig". */
+/** preset_text(): nur "angepasst" oder "ungültig"; bei einem Preset nichts, der Umschalter zeigt es schon. */
 @Composable
 private fun presetText(row: ExerciseRowUi): String = when {
     row.isInvalid -> stringResource(CoreR.string.preset_invalid)
     row.presets.isEmpty() -> stringResource(CoreR.string.preset_custom)
-    else -> {
-        val labels = Preset.entries.associateWith { stringResource(it.labelRes) }
-        row.presets.sorted().joinToString(" = ") { labels.getValue(it) }
-    }
+    else -> ""
 }
 
 private fun previewState(

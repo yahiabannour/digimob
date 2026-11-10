@@ -48,6 +48,9 @@ TEXT = "#1d2125"
 TEXT_HELL = "#5d6670"
 AUSWAHL = "#d6e6f7"         # angekreuzte Übung
 # Tastatur-Fokus (Tab): 2 px Rahmen in KOPF-Blau, ohne Fokus in der Farbe des Hintergrunds unsichtbar
+# So heissen die Presets auf der Oberflaeche (Wunsch 2026-11-10); in schwellen.json, summary.json und
+# im Code bleiben sie "voll"/"einfach"
+PRESET_NAMEN = {"voll": "Normal", "einfach": "Leicht"}
 FOKUS = {"highlightthickness": 2, "highlightcolor": KOPF}
 KNOPF = {                   # Art -> (Hintergrund, Schrift, Hintergrund beim Drücken)
     "primaer": ("#1f6fb2", "#ffffff", "#185a91"),
@@ -239,7 +242,8 @@ class SportApp:
                     row=14, column=0, pady=5, padx=(24, 0), sticky="w")
         return frame
 
-    # Die Schwellen einer Übung in einer Zeile: Knöpfe Voll/Einfach, Anzeige des Presets und ein
+    # Die Schwellen einer Übung in einer Zeile: Knöpfe Normal/Leicht (PRESET_NAMEN; sind beide Presets
+    # gleich, z.B. Seitheben, nur Normal), Anzeige des Presets und ein
     # Schieberegler je Schwelle. Die Regler hängen an gemeinsamen Variablen (self.schwellen_vars),
     # die Zeilen beider OP-Seiten zeigen also immer dieselben Werte. Jede gültige Änderung gilt ab
     # dem nächsten Start und wird in schwellen.json gespeichert.
@@ -254,12 +258,16 @@ class SportApp:
         # Eine helle Karte je Zeile; der Regler hat die Farbe der Karte (Tk färbt Regler und
         # Hintergrund gleich), die Schiene ist dunkler
         row = tk.Frame(parent, bg=FLAECHE, padx=8, pady=2)
-        buttons = {preset: tk.Button(row, text=preset.capitalize(), font=small, width=7, relief="flat", bd=0,
+        buttons = {preset: tk.Button(row, text=PRESET_NAMEN[preset], font=small, width=7, relief="flat", bd=0,
                                      highlightbackground=FLAECHE, **FOKUS, cursor="hand2", pady=4,
                                      command=lambda preset=preset: self.set_schwellen(name, cls.werte(preset)))
                    for preset in PRESETS}
         for column, button in enumerate(buttons.values()):
             button.grid(row=0, column=column, padx=(0, 5))
+        if cls.werte("einfach") == cls.werte("voll"):
+            # Nur ein Modus: "Leicht" bleibt als unsichtbarer Platzhalter, damit die Zeilen gleich breit sind
+            buttons.pop("einfach").config(text="", state="disabled", bg=FLAECHE, takefocus=0, cursor="",
+                                          highlightthickness=0, padx=3, pady=6)
         status = tk.Label(row, font=small, width=14, anchor="w", bg=FLAECHE)
         status.grid(row=0, column=2, padx=(0, 10))
         for column, (key, label) in enumerate(cls.schwellen.items(), start=3):
@@ -273,7 +281,6 @@ class SportApp:
                      command=lambda value: self.read_schwellen(name)).grid(row=0, column=column, padx=5)
 
         def refresh(fehler=None):
-            # Beide Presets mit diesen Werten (z.B. Seitheben: Einfach = Voll) leuchten beide
             active = [p for p in PRESETS if cls.werte(p) == self.schwellen[name]]
             if fehler:
                 status.config(text="ungültig", fg=KNOPF["gefahr"][0])
@@ -285,11 +292,12 @@ class SportApp:
         refresh()
         return row
 
-    # Mit welchen Schwellen die Übung läuft: "Voll", "Einfach", "Voll = Einfach" oder "angepasst"
+    # Der Text neben den Knöpfen: nur "angepasst" (von Hand eingestellt, kein Knopf leuchtet). Bei einem
+    # Preset nichts: der leuchtende Knopf sagt es schon (Wunsch 2026-11-10)
     def preset_text(self, name):
         cls = UEBUNGEN[name]
         active = [p for p in PRESETS if cls.werte(p) == self.schwellen[name]]
-        return " = ".join(p.capitalize() for p in active) or "angepasst"
+        return "" if active else "angepasst"
 
     # Ein Regler wurde bewegt: Werte prüfen, übernehmen und speichern
     def read_schwellen(self, name):

@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import de.mhh.digimob.core.designsystem.theme.DigiMobTheme
 
 /**
- * Umschalter zwischen wenigen Optionen (Voll | Einfach). [selected] darf mehrere enthalten: sind
+ * Umschalter zwischen wenigen Optionen (Normal | Leicht). [selected] darf mehrere enthalten: sind
  * zwei Optionen gleich (Seitheben: Voll = Einfach), leuchten beide.
  */
 @Composable
@@ -43,7 +43,7 @@ fun DigiMobSegmentedToggle(
 @Composable
 private fun DigiMobSegmentedToggleFirstPreview() {
     DigiMobTheme {
-        DigiMobSegmentedToggle(options = listOf("Voll", "Einfach"), selected = setOf(0), onSelect = {})
+        DigiMobSegmentedToggle(options = listOf("Normal", "Leicht"), selected = setOf(0), onSelect = {})
     }
 }
 
@@ -51,7 +51,7 @@ private fun DigiMobSegmentedToggleFirstPreview() {
 @Composable
 private fun DigiMobSegmentedToggleSecondPreview() {
     DigiMobTheme {
-        DigiMobSegmentedToggle(options = listOf("Voll", "Einfach"), selected = setOf(1), onSelect = {})
+        DigiMobSegmentedToggle(options = listOf("Normal", "Leicht"), selected = setOf(1), onSelect = {})
     }
 }
 
@@ -59,6 +59,6 @@ private fun DigiMobSegmentedToggleSecondPreview() {
 @Composable
 private fun DigiMobSegmentedToggleBothPreview() {
     DigiMobTheme {
-        DigiMobSegmentedToggle(options = listOf("Voll", "Einfach"), selected = setOf(0, 1), onSelect = {})
+        DigiMobSegmentedToggle(options = listOf("Normal", "Leicht"), selected = setOf(0, 1), onSelect = {})
     }
 }
