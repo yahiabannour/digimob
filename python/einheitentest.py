@@ -1,3 +1,4 @@
+
 """
 ******************************************************************************
  file:      einheitentest.py
@@ -596,6 +597,22 @@ def test_ansagen_wechseln_ab(monkeypatch):
     gesagt = [sprecher.pick(sprachausgabe.NOCH) for _ in range(200)]
     assert all(a != b for a, b in zip(gesagt, gesagt[1:]))
     assert set(gesagt) == set(sprachausgabe.NOCH)
+
+
+def test_spricht_solange_eine_ansage_laeuft(monkeypatch):
+    # Die Einfuehrung wartet auf speaking: falsch False, endete sie nach 5 s mitten in der Ansage
+    import sprachausgabe
+    monkeypatch.setattr(sprachausgabe.PiperVoice, "load", staticmethod(lambda path: None))
+    monkeypatch.setattr(sprachausgabe.sd, "stop", lambda: None)
+    fertig = threading.Event()
+    monkeypatch.setattr(sprachausgabe, "speak", lambda voice, text, still_current: fertig.wait(5))
+    sprecher = sprachausgabe.SprachAusgabe()
+    assert not sprecher.speaking
+    sprecher.say("Heben Sie die Arme")
+    assert sprecher.speaking
+    fertig.set()
+    sprecher.threads[0].join(1)
+    assert not sprecher.speaking
 
 
 # --- Architektur ---------------------------------------------------------------------------------
