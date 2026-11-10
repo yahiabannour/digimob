@@ -5,8 +5,8 @@ rehab exercises after an operation. The front camera watches the patient, MediaP
 and the app counts the repetitions. It shows one progress bar per arm and announces milestones by voice.
 
 Compared with the desktop app:
-- Like the desktop, each exercise has **Voll | Einfach** plus one slider per threshold, and the app
-  saves the setting. The sliders are in the debug build only; patients see Voll | Einfach.
+- Like the desktop, each exercise has **Normal | Leicht** (`voll`/`einfach` in the code; one button "Normal" where both are equal) plus one slider per threshold, and the app
+  saves the setting. The sliders are in the debug build only; patients see Normal | Leicht.
 - There is no Bedienungsanleitung and no Aufnahmen testen.
 - Speech uses Android TextToSpeech (Google's male German voice) instead of Piper.
 - The debug build can **record** exercises on the tablet with a ground truth (like
@@ -48,7 +48,7 @@ The build reads two things from the desktop app next to this folder, so `../pyth
 
 The debug build differs from the release build in three ways, so never give it to patients:
 - it logs every live camera frame's keypoints (see [Debugging on the tablet](#debugging-on-the-tablet)),
-- the exercise selection shows the threshold sliders (patients only get Voll | Einfach),
+- the exercise selection shows the threshold sliders (patients only get Normal | Leicht),
 - the main menu has "Aufnehmen", the recording screen.
 
 ---
@@ -251,15 +251,15 @@ The menu uses the MVI pattern: State, Action, ViewModel, and a `Root` and a `Scr
   ```
 
   - It counts only while `COUNTING`.
-  - `skipIntro()` (double tap on the demo, or a head nod seen by `NodDetector`) ends the intro at once
+  - `skipIntro()` (double tap on the demo, or a double nod seen by `NodDetector`) ends the intro at once
     and silences the voice; outside the intro it does nothing.
   - Pause stops everything, and paused time doesn't count towards the intro or "Prima".
   - `stop()` silences the voice.
 - **`Milestones`** (`sprachausgabe.milestones`) makes the announcements: start, half way, "noch N",
   last repetition, done. Each comes at most once per exercise.
-- **`NodDetector`** (Android only): a nod during the intro skips it. Nose height above the shoulder
+- **`NodDetector`** (Android only): two nods during the intro skip it. A nod: nose height above the shoulder
   line in shoulder widths drops `NOD_DEPTH` below the last second's highest and comes back within
-  `NOD_SECONDS`; this cancels out head zoom and distance.
+  `NOD_SECONDS`; this cancels out head zoom and distance. The second must follow within `DOUBLE_NOD_SECONDS`.
 - **`HeadZoom`** (`apply_zoom`): the crop around the nose, smoothed (EMA 0.2), always inside the image.
   The integer rounding is the same as in Python.
 - **Interfaces:**
@@ -322,7 +322,7 @@ The menu uses the MVI pattern: State, Action, ViewModel, and a `Root` and a `Scr
   fits (800×600 dp on the tablet). Slots an exercise doesn't use stay empty, so the video never moves.
   - The camera image is 4:3 and **mirrored**, so the patient's left is on the left.
   - During the intro, the 3D demo (`DemoPlayer`, ExoPlayer, looped, mirrored) takes the image's place.
-    `DemoSkipOverlay` lies on top: a double tap skips the intro, a small hint says so (and mentions the nod).
+    `DemoSkipOverlay` lies on top: a double tap skips the intro, a small hint says so (and mentions the double nod).
   - `KeypointOverlay` draws the skeleton when Keypoints is on: only the points the exercise computes
     from (`ExerciseCatalog.landmarks`).
 - **Bars** (`bar/`): the layout depends on the exercise's `BarStyle`.
