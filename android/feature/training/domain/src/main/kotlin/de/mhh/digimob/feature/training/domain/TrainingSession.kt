@@ -37,9 +37,9 @@ data class SessionState(
  * (uebungslauf.py). Kennt weder Kamera noch Oberflaeche:
  *  - [onFrame] mit jeder erkannten Pose
  *  - [tick] mit jedem Kamerabild: Ende von Einfuehrung und "Prima"
- *  - [skipIntro], wenn die Demo per Doppeltipp oder Nicken uebersprungen wird (nur Android)
+ *  - [skipIntro], wenn die Demo per Doppeltipp oder zweimal Nicken uebersprungen wird (nur Android)
  * Die Einfuehrung endet, wenn die Ansage fertig ist und [INTRO_MIN_SECONDS] vergangen sind,
- * spaetestens nach [INTRO_MAX_SECONDS], oder mit einem Kopfnicken ([NodDetector], nur Android,
+ * spaetestens nach [INTRO_MAX_SECONDS], oder mit zweimal Kopfnicken ([NodDetector], nur Android,
  * ab dem ersten Bild). Pausenzeit zaehlt nicht zur Einfuehrung und zu "Prima".
  */
 class TrainingSession(
@@ -108,7 +108,6 @@ class TrainingSession(
     }
 
     fun setPaused(paused: Boolean) {
-        nod.reset()                 // die Pause ist eine Luecke in der Bildzeit
         val since = pausedSince
         if (paused && since == null) {
             pausedSince = clock.nowSeconds()

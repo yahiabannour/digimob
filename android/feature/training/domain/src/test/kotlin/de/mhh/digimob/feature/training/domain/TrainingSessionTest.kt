@@ -90,10 +90,12 @@ class TrainingSessionTest {
     }
 
     @Test
-    fun `Nicken - Einfuehrung vorbei, Ansage verstummt`() {
+    fun `zweimal Nicken - Einfuehrung vorbei, Ansage verstummt`() {
         val session = session()
         val stopsBefore = speaker.stops
         listOf(1.0, 1.0, 0.8, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 0.1 * i) }
+        assertThat(session.state.value.phase).isEqualTo(Phase.INTRO)        // einmal reicht nicht
+        listOf(1.0, 0.8, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 0.5 + 0.1 * i) }
         assertThat(session.state.value.phase).isEqualTo(Phase.COUNTING)
         assertThat(speaker.stops).isEqualTo(stopsBefore + 1)
     }
@@ -102,12 +104,12 @@ class TrainingSessionTest {
     fun `Nicken in der Pause und beim Zaehlen tut nichts`() {
         val session = session()
         session.setPaused(true)
-        listOf(1.0, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 0.1 * i) }
+        listOf(1.0, 0.8, 1.0, 1.0, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 0.1 * i) }
         assertThat(session.state.value.phase).isEqualTo(Phase.INTRO)
         session.setPaused(false)
         session.skipIntro()
         val stopsBefore = speaker.stops
-        listOf(1.0, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 1 + 0.1 * i) }
+        listOf(1.0, 0.8, 1.0, 1.0, 0.8, 1.0).forEachIndexed { i, h -> session.onFrame(head(h), 1 + 0.1 * i) }
         assertThat(session.state.value.phase).isEqualTo(Phase.COUNTING)
         assertThat(speaker.stops).isEqualTo(stopsBefore)
     }
