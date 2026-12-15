@@ -46,7 +46,7 @@ DigiMob runs in two versions with the same counting logic:
 ---
 
 ### 🎚️ Adaptable & Private
-* **Full & Easy Presets**: Lower targets for weaker patients, adjustable per exercise with sliders and saved safely
+* **Normal & Leicht Presets**: Lower targets for weaker patients, adjustable per exercise with sliders and saved safely
   against power loss.
 * **🔒 Privacy First**: No user profiles, no stored progress, no patient data.
 

@@ -48,7 +48,7 @@ DigiMob gibt es in zwei Versionen mit derselben Zähllogik:
 ---
 
 ### 🎚️ Anpassbar & datensparsam
-* **Voll & Einfach**: Niedrigere Ziele für schwächere Patienten, pro Übung per Schieberegler einstellbar und
+* **Normal & Leicht**: Niedrigere Ziele für schwächere Patienten, pro Übung per Schieberegler einstellbar und
   ausfallsicher gespeichert.
 * **🔒 Datenschutz zuerst**: Keine Benutzerprofile, kein gespeicherter Fortschritt, keine Patientendaten.
 
