@@ -8,11 +8,13 @@ android/recordings/**/*.mp4
 python/.pytest_cache/
 python/.mcp.json
 python/demos/*.blend*
-python/demos/assets/
+python/demos/assets/*
+!python/demos/assets/sketchfab/
+python/demos/assets/sketchfab/*
+!python/demos/assets/sketchfab/hospital_bed/
 python/demos/versions/
 python/videos/
 python/tools/bedienungsanleitung.py
-python/tools/blender_demos.py
 python/tools/colab_render.sh
 python/tools/video_motion.py
 python/tools/counting_doc.py
